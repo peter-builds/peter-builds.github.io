@@ -262,21 +262,27 @@
                     var img = source.querySelector('img');
                     var target = frame.querySelector('img');
                     var src = img.getAttribute('src');
+                    var mine = frame.querySelector('.callouts');
                     if (target.getAttribute('src') !== src) {
-                        /* If the notebook's photo path is wrong, put the built-in photo back
-                           rather than showing a broken image on the home page. */
-                        var fallback = { src: target.getAttribute('src'), alt: target.getAttribute('alt') };
+                        /* If the notebook's photo path is wrong, put the built-in photo and its
+                           labels back rather than showing a broken image on the home page. */
+                        var fallback = { src: target.getAttribute('src'), alt: target.getAttribute('alt'),
+                            callouts: mine ? mine.innerHTML : '' };
                         target.addEventListener('error', function revert() {
                             target.removeEventListener('error', revert);
                             target.setAttribute('src', fallback.src);
                             target.setAttribute('alt', fallback.alt);
+                            if (mine) { mine.innerHTML = fallback.callouts; mine.hidden = false; }
                         });
                         target.setAttribute('src', src);
                         target.setAttribute('alt', img.getAttribute('alt') || '');
                     }
+                    /* Use the notebook photo's labels; with none, show none rather than the built-in photo's. */
                     var callouts = source.querySelector('.callouts');
-                    var mine = frame.querySelector('.callouts');
-                    if (callouts && mine) mine.innerHTML = callouts.innerHTML;
+                    if (mine) {
+                        mine.innerHTML = callouts ? callouts.innerHTML : '';
+                        mine.hidden = !callouts;
+                    }
                     var cap = frame.querySelector('[data-field="caption"]');
                     if (cap) cap.textContent = textOf(source.querySelector('figcaption'));
                     var borrowed = sourceStep !== latest;
