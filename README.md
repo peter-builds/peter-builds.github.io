@@ -15,7 +15,7 @@ node scripts/sync-thingsbook.mjs --write
 
 The first command previews additions, edits, and removals. The second writes the feed and downloads available cover art. Review the JSON and any new images in VS Code, then commit and push to publish them. The page sorts newest first and shows dates in Eastern time.
 
-If a collection becomes too large to verify through its public views, pass the share links for the new posts, quoted and separated by spaces. Use the same links with `--write` to save the batch. This mode adds or updates just the supplied posts. To remove an existing post when its entire collection cannot be verified, delete its entry from the JSON.
+ThingsBook's public page shows at most 30 posts per collection. When a collection is larger, the importer adds and updates the posts it can see, keeps that collection's existing entries, and removes nothing from it. It prints how many posts it could not reach. To import older posts, pass their share links, quoted and separated by spaces. Use the same links with `--write` to save the batch. This mode adds or updates just the supplied posts. To remove an existing post when its entire collection cannot be verified, delete its entry from the JSON.
 
 ```sh
 node scripts/sync-thingsbook.mjs "https://www.thbk.me/@peter-builds/collections/2F4HwlSvjf6?postId=EXAMPLE"

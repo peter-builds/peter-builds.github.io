@@ -59,6 +59,7 @@ function validatePost(post, collection, id) {
 
 async function readCollection(id) {
     const url = collectionUrl(id);
+    let partial = null;
     for (const view of [null, 'PORTRAIT_GRID']) {
         if (view) url.searchParams.set('listViewType', view);
         const queries = await publicPage(url);
@@ -69,14 +70,20 @@ async function readCollection(id) {
             throw new Error(`Could not verify the collection at ${url}`);
         }
         const posts = pages.flatMap(page => page.data);
-        if (pages[0].pageInfo?.previousCursor === null && pages.at(-1).pageInfo?.nextCursor === null &&
-            pages[0].pageInfo?.total === posts.length && collection.postCount === posts.length &&
-            new Set(posts.map(post => post?.id)).size === posts.length) {
-            for (const post of posts) validatePost(post, id, post?.id);
-            return posts.map(post => ({ collection: id, post }));
+        if (pages[0].pageInfo?.previousCursor !== null || new Set(posts.map(post => post?.id)).size !== posts.length) continue;
+        for (const post of posts) validatePost(post, id, post?.id);
+        const records = posts.map(post => ({ collection: id, post }));
+        if (pages.at(-1).pageInfo?.nextCursor === null &&
+            pages[0].pageInfo?.total === posts.length && collection.postCount === posts.length) {
+            return { records, complete: true };
+        }
+        // The public page caps how many posts it embeds. Keep the largest verified first page.
+        if (!partial || records.length > partial.records.length) {
+            partial = { records, complete: false, total: collection.postCount };
         }
     }
-    throw new Error(`Incomplete ${collections.get(id)} collection. Pass the public URLs of the new posts to import that batch.`);
+    if (!partial) throw new Error(`Could not read the ${collections.get(id)} collection. Pass the public URLs of the new posts to import that batch.`);
+    return partial;
 }
 
 async function readPost(collection, id) {
@@ -130,12 +137,21 @@ async function main() {
     if (feed.version !== 1 || !Array.isArray(feed.entries)) throw new Error('Invalid local feed');
     const previous = new Map(feed.entries.map(entry => [entry.id, entry]));
     const records = [];
+    const partialCategories = new Set();
     if (links.length) {
         for (const { collection, id } of links) {
             records.push({ collection, post: await readPost(collection, id) });
         }
     } else {
-        for (const collection of collections.keys()) records.push(...await readCollection(collection));
+        for (const collection of collections.keys()) {
+            const result = await readCollection(collection);
+            records.push(...result.records);
+            if (!result.complete) {
+                partialCategories.add(collections.get(collection));
+                console.warn(`Note: ${collections.get(collection)} shows ${result.records.length} of ${result.total} posts publicly. ` +
+                    'Adding and updating the visible posts and keeping existing entries. Pass share links to import older posts.');
+            }
+        }
     }
 
     const pulled = new Map();
@@ -160,7 +176,8 @@ async function main() {
         pulled.set(post.id, { entry, post });
     }
 
-    const entries = links.length ? new Map(previous) : new Map();
+    const entries = links.length ? new Map(previous)
+        : new Map([...previous].filter(([, entry]) => partialCategories.has(entry.category)));
     for (const { entry, post } of pulled.values()) {
         entry.image = await coverFor(post, previous.get(entry.id), write);
         entries.set(entry.id, entry);
