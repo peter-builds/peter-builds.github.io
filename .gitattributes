@@ -1,0 +1,2 @@
+# Impeccable shell launcher must keep LF endings or sh fails on Windows checkouts
+.claude/skills/impeccable/scripts/impeccable text eol=lf

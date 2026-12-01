@@ -1,0 +1,2 @@
+# Machine-specific Claude Code settings (local permissions and hooks)
+.claude/settings.local.json
