@@ -10,7 +10,7 @@ web
 
 - **Primary: curious makers, roughly age 12 and up.** The site is accessible to most ages, but its reading level, tone, and project depth lean toward ages 12+. They come to see things being built and to learn digital fabrication through playful, sustained projects.
 - **Peter's students.** They use the site as a model for documenting their own engineering work. They read the Engineering Notebook as a gold-standard example and keep their own notebooks elsewhere.
-- **Secondary: collaborators and hirers.** Schools, FabLabs, and people looking for a speaker or partner. They are served by Work, About, and Contact, but they don't steer design priority.
+- **Secondary: collaborators and hirers.** Schools, FabLabs, and people looking for a speaker or partner. They are served by About and Contact, but they don't steer design priority.
 
 ## Product Purpose
 
@@ -25,14 +25,17 @@ Peter Perez is a working engineer-educator. He grew a two-printer program into a
 ## Operating Context
 
 - Hosted on GitHub Pages at peter-builds.com (`CNAME`).
-- Pages: Home (`index.html`), Work (`projects.html`), Engineering Notebook (`notebook.html`), About (`about.html`), Contact (`contact.html`).
+- Pages in the main nav: Home (`index.html`), Engineering Notebook (`notebook.html`), About (`about.html`), Contact (`contact.html`), Peter-Lives (`peter-lives.html`).
+- **Work (`projects.html`) is dropped for now.** It is out of the nav with no set return; the file still exists. (Confirmed 2026-11-30.)
+- **Peter-Lives is an off-brand personal log:** what Peter is reading, playing, listening to, and making off the workbench, fed from his public ThingsBook collections (thbk.me/@peter-builds). It is a casual side room, low priority, and lightly designed; it doesn't steer the brand or the design system. (Confirmed 2026-11-30.)
+- The Peter-Lives feed is a checked-in snapshot (`peter-lives.json`, cover art in `assets/peter-lives/`) refreshed on demand with `node scripts/sync-thingsbook.mjs`, then reviewed and committed by hand. ThingsBook pages show at most 30 posts per collection, so unattended full sync isn't possible.
 - Notebook entries follow a fixed rhythm: a project/discipline label, a plain-language goal, a narrative of the week, then **Question / Test / Takeaway**. Students imitate this structure.
 - Notebook images and video live in `assets/notebook images/<entry folder>/`. New entries are added by hand, roughly weekly.
 - Brand line: "Make. Learn. Repeat."
 
 ## Capabilities and Constraints
 
-- **Stack:** static, hand-edited HTML and a single shared stylesheet (`styles.css`). No build step and no framework. Google Fonts are loaded from CDN, and TrashHand is self-hosted.
+- **Stack:** static, hand-edited HTML and a single shared stylesheet (`styles.css`). No build step and no framework. Optional local Node helpers run on demand are fine when they only write checked-in files that Peter reviews and commits (for example, `scripts/sync-thingsbook.mjs`); the site must never depend on running them to deploy. (Confirmed 2026-11-30.) Google Fonts are loaded from CDN, and TrashHand is self-hosted.
 - **Written content is frozen.** Do not change any existing copy, especially on the notebook page. It is handwritten and hand-designed by Peter. Design work may restyle or restructure presentation but must not rewrite, trim, or reorder the words. Ask before touching any text.
 - **Line lengths stay as they are (hard rule).** The notebook is a stream-of-consciousness system, and its long, unbroken lines are part of how it works. Do not add max-width, `ch` caps, or column limits to reading text anywhere on the site, and treat line-length warnings from detectors or audits as accepted, not as findings. (Confirmed 2026-11-20.)
 - The site must stay easy for Peter to edit by hand, so new notebook entries can be added without tooling.
