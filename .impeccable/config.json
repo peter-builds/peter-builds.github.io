@@ -1,3 +1,36 @@
 {
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "figtree",
+        "files": [
+          "layla-reads.html"
+        ],
+        "createdAt": "2026-12-01T00:34:15.915Z",
+        "reason": "layla-reads.html is a separate gift page Peter supplied finished; PRODUCT.md and DESIGN.md exclude it from the Build Manual system"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "serif\",georgia,serif",
+        "files": [
+          "layla-reads.html"
+        ],
+        "createdAt": "2026-12-01T00:34:16.252Z",
+        "reason": "layla-reads.html is a separate gift page Peter supplied finished; PRODUCT.md and DESIGN.md exclude it from the Build Manual system"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "young serif",
+        "files": [
+          "layla-reads.html"
+        ],
+        "createdAt": "2026-12-01T00:34:16.637Z",
+        "reason": "layla-reads.html is a separate gift page Peter supplied finished; PRODUCT.md and DESIGN.md exclude it from the Build Manual system"
+      }
+    ]
+  }
 }

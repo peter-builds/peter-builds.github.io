@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Layla's TBR Wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a gift — a bookshop's prize wheel on a quiet evening
+   IDEA: a carnival wheel whose slices are book spines from her shelf
+   PICTURE: the wheel itself, large, with a marigold pointer and a hub
+   COLOUR and TYPE: ink indigo ground, spine colours, marigold accent; Young Serif + Figtree
+   LAYOUT: modest title, wheel first, result card + controls beside, shelf list below */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#15182e);--panel:light-dark(#ffffff,#1f2340);--ink:light-dark(#1b1f3a,#f3efe6);
+--muted:light-dark(#5b5f78,#b5b4c8);--line:light-dark(#dcd7cb,#33385e);--acc:#f2b134;--accInk:#1b1f3a;--hub:light-dark(#1b1f3a,#f3efe6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:400 clamp(32px,5vw,48px)/1.05 "Young Serif",Georgia,serif;margin:0 0 6px;text-wrap:balance}
+h2{font:400 26px/1.1 "Young Serif",Georgia,serif;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 24px}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.wheelbox{position:relative;width:100%;max-width:600px;aspect-ratio:1;margin:0 auto}
+.wheelbox canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 14px 24px rgba(0,0,0,.25))}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:34px;height:44px;z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.hubbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;border-radius:50%;border:5px solid var(--acc);
+background:var(--hub);color:var(--bg);font:700 clamp(14px,2.4vw,20px)/1 Figtree,sans-serif;cursor:pointer;z-index:2;letter-spacing:.02em}
+.hubbtn:disabled{cursor:default;opacity:.85}
+.hubbtn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.result .label{color:var(--muted);font-size:14px;margin:0}
+.result .title{font:400 clamp(26px,3.6vw,38px)/1.08 "Young Serif",Georgia,serif;margin:6px 0 4px;text-wrap:balance}
+.result .author{margin:0 0 18px;color:var(--muted)}
+.result.win .title{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.92);opacity:.3}100%{transform:none;opacity:1}}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font:600 16px/1 Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.primary{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+.stats{margin:18px 0 0;font-size:14px;color:var(--muted)}
+.opts{margin-top:16px;display:flex;align-items:flex-start;gap:10px;font-size:15px}
+.opts input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;list-style:none;padding:0;margin:16px 0 0}
+.shelf li{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;border-left-width:6px}
+.shelf li.off{opacity:.5}.shelf li.off .t{text-decoration:line-through}
+.shelf li .t{font-weight:600;line-height:1.25}.shelf li .a{font-size:13px;color:var(--muted)}
+.shelf li .tag{font-size:13px;color:var(--muted);font-style:italic}
+.shelf input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools input[type=search],.add input{font:16px Figtree,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);flex:1 1 220px}
+.add{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.result.win .title{animation:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>What's Layla reading next?</h1>
+  <p class="sub">Every book on her physical TBR shelf, one spin away.</p>
+  <div class="stage">
+    <div class="wheelbox" id="box">
+      <svg class="pointer" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 44 L2 10 A16 16 0 1 1 32 10 Z" fill="#f2b134" stroke="#1b1f3a" stroke-width="2"/><circle cx="17" cy="15" r="5" fill="#1b1f3a"/></svg>
+      <canvas id="wheel" aria-label="Book wheel" role="img"></canvas>
+      <button class="hubbtn" id="hub">SPIN</button>
+    </div>
+    <div>
+      <div class="card result" id="result" aria-live="polite">
+        <p class="label" id="rlabel">Ready when she is</p>
+        <p class="title" id="rtitle">Give it a spin</p>
+        <p class="author" id="rauthor">Tap the centre of the wheel, or the button below.</p>
+        <div class="row">
+          <button class="primary" id="spin">Spin the wheel</button>
+          <button id="done" disabled>She's reading it — take it off</button>
+        </div>
+        <p class="stats" id="stats"></p>
+        <label class="opts"><input type="checkbox" id="seq" checked><span>Hold back sequels until the earlier book is off the wheel</span></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>The shelf</h2>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search titles or authors" aria-label="Search the shelf">
+    <button id="all">Turn all on</button>
+    <button id="reset">Reset to her shelf</button>
+  </div>
+  <form class="add" id="addf">
+    <input id="addt" placeholder="Add a book (title)" aria-label="New book title">
+    <input id="adda" placeholder="Author" aria-label="New book author">
+    <button class="primary" type="submit">Add to wheel</button>
+  </form>
+  <ul class="shelf" id="shelf"></ul>
+  <p class="note">Pulled from her Goodreads "physical-tbr" shelf on Nov 30, 2026. Changes you make here are remembered in this browser only.</p>
+</div>
+
+<script>
+{
+const BASE=[
+["The Shadow of the Wind","Carlos Ruiz Zafón"],["The Burn Line","Jonathan Sims"],["Baron Wenckheim's Homecoming","László Krasznahorkai"],
+["The Invisible Life of Addie LaRue","V.E. Schwab"],["The House of Mirth","Edith Wharton"],["Scrap","Calla Henkel"],["Lost Lambs","Madeline Cash"],
+["Pachinko","Min Jin Lee"],["Mona's Eyes","Thomas Schlesser"],["A Case of Mice and Murder","Sally Smith"],["Wuthering Heights","Emily Brontë"],
+["En Tierra Extraña","Martha Yenes"],["The City of Mirrors","Justin Cronin","The Twelve"],["The Twelve","Justin Cronin","The Passage"],
+["The Passage","Justin Cronin"],["The Odyssey","Homer"],["The Mad Wife","Meagan Church"],["The Story of My Teeth","Valeria Luiselli"],
+["Interview with the Vampire","Anne Rice"],["The Heart of Betrayal","Mary E. Pearson","The Kiss of Deception"],
+["The Beauty of Darkness","Mary E. Pearson","The Heart of Betrayal"],["The Dancer at the Gai-Moulin","Georges Simenon"],
+["Marble Hall Murders","Anthony Horowitz"],["Frankenstein","Mary Shelley"],["A Brief History of Seven Killings","Marlon James"],
+["Providence Girls","Morgan Dante"],["The Possession of Alba Díaz","Isabel Cañas"],["The Twist of a Knife","Anthony Horowitz","A Line to Kill"],
+["A Line to Kill","Anthony Horowitz"],["Plain Bad Heroines","Emily M. Danforth"],["A Monstrous Regiment of Women","Laurie R. King"],
+["The Angel Maker","Alex North"],["The House on Vesper Sands","Paraic O'Donnell"],["The Maidens","Alex Michaelides"],
+["The Eye of the World","Robert Jordan"],["The Kiss of Deception","Mary E. Pearson"],["Babel","R.F. Kuang"],["Northanger Abbey","Jane Austen"],
+["The Safekeep","Yael van der Wouden"],["The Alloy of Law","Brandon Sanderson"],["The Starless Sea","Erin Morgenstern"],
+["Sword Catcher","Cassandra Clare"],["The Sun and the Star","Rick Riordan"],["The Song of Achilles","Madeline Miller"],
+["The Book of Elsewhere","Keanu Reeves"],["Five Broken Blades","Mai Corland"]];
+const SPINES=["#8c2f39","#2f6f73","#d9952b","#5b3a6e","#264a7a","#6f8f4e","#b5523b","#3d4f63"];
+const KEY="layla-tbr-wheel-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let state;
+function fresh(){return{books:BASE.map((b,i)=>({id:"b"+i,t:b[0],a:b[1],after:b[2]||null,on:true})),seq:true,n:BASE.length}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.books))return s}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+state=load();
+const byTitle=t=>state.books.find(b=>b.t===t);
+function blocked(b){if(!state.seq||!b.after)return false;const p=byTitle(b.after);return !!(p&&p.on)}
+const live=()=>state.books.filter(b=>b.on&&!blocked(b));
+
+const cv=$("wheel"),ctx=cv.getContext("2d");
+let rot=0,spinning=false,pick=null,W=0;
+const short=s=>s.length>24?s.slice(0,23).trimEnd()+"…":s;
+function draw(){
+  const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  W=r.width;if(!W)return;
+  cv.width=W*dpr;cv.height=W*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const c=W/2,R=c-8,L=live(),n=L.length;
+  ctx.clearRect(0,0,W,W);
+  ctx.beginPath();ctx.arc(c,c,R+6,0,Math.PI*2);ctx.fillStyle="#f2b134";ctx.fill();
+  if(!n){ctx.beginPath();ctx.arc(c,c,R,0,Math.PI*2);ctx.fillStyle="#3d4f63";ctx.fill();return}
+  const seg=Math.PI*2/n,fs=Math.max(9,Math.min(15,W/(n>30?44:30)));
+  for(let i=0;i<n;i++){
+    const a0=rot+i*seg-Math.PI/2;
+    ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,R,a0,a0+seg);ctx.closePath();
+    ctx.fillStyle=SPINES[i%SPINES.length];ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=1;ctx.stroke();
+    ctx.save();ctx.translate(c,c);ctx.rotate(a0+seg/2);
+    ctx.fillStyle="#fffaf0";ctx.font=`600 ${fs}px Figtree, sans-serif`;ctx.textAlign="right";ctx.textBaseline="middle";
+    ctx.fillText(short(L[i].t),R-12,0);ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(c,c,R,0,Math.PI*2);ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=2;ctx.stroke();
+}
+const ro=new ResizeObserver(draw);ro.observe($("box"));
+if(document.fonts)document.fonts.ready.then(draw);
+
+function show(label,t,a,win){
+  $("rlabel").textContent=label;$("rtitle").textContent=t;$("rauthor").textContent=a;
+  const el=$("result");el.classList.remove("win");if(win){void el.offsetWidth;el.classList.add("win")}
+}
+function spin(){
+  const L=live();if(spinning||!L.length)return;
+  spinning=true;$("spin").disabled=$("hub").disabled=true;$("done").disabled=true;
+  const n=L.length,seg=Math.PI*2/n,idx=Math.floor(Math.random()*n);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const jitter=(Math.random()-.5)*seg*.7;
+  let target=-(idx*seg+seg/2)+jitter;
+  const turns=reduce?1:6+Math.floor(Math.random()*3);
+  target=target-Math.PI*2*Math.ceil((target-rot)/(Math.PI*2))-Math.PI*2*turns;
+  const start=rot,dur=reduce?700:5200,t0=performance.now();
+  show("Spinning…","…","",false);
+  function step(now){
+    const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,4);
+    rot=start+(target-start)*e;draw();
+    if(p<1)requestAnimationFrame(step);
+    else{rot%=Math.PI*2;spinning=false;pick=L[idx];
+      $("spin").disabled=$("hub").disabled=false;$("done").disabled=false;
+      $("spin").textContent="Spin again";
+      show("Next up",pick.t,"by "+pick.a,true);}
+  }
+  requestAnimationFrame(step);
+}
+$("spin").onclick=spin;$("hub").onclick=spin;
+$("done").onclick=()=>{if(!pick)return;pick.on=false;show("Enjoy it",pick.t,"Off the wheel. Spin again when she's done.",false);pick=null;$("done").disabled=true;update()};
+$("seq").checked=state.seq;
+$("seq").onchange=e=>{state.seq=e.target.checked;update()};
+
+function renderShelf(){
+  const q=$("q").value.trim().toLowerCase();
+  $("shelf").innerHTML=state.books.filter(b=>!q||(b.t+" "+b.a).toLowerCase().includes(q)).map((b,i)=>{
+    const blk=b.on&&blocked(b);
+    const col=SPINES[state.books.indexOf(b)%SPINES.length];
+    return `<li class="${b.on?"":"off"}" style="border-left-color:${col}"><input type="checkbox" data-id="${esc(b.id)}" ${b.on?"checked":""} aria-label="Include ${esc(b.t)}"><div><div class="t">${esc(b.t)}</div><div class="a">${esc(b.a)}</div>${blk?`<div class="tag">Waiting on ${esc(b.after)}</div>`:""}</div></li>`}).join("")||`<li>No books match that search.</li>`;
+}
+$("shelf").addEventListener("change",e=>{const id=e.target.dataset.id;const b=state.books.find(x=>x.id===id);if(b){b.on=e.target.checked;update()}});
+$("q").addEventListener("input",renderShelf);
+$("all").onclick=()=>{state.books.forEach(b=>b.on=true);update()};
+let armed=false;
+$("reset").onclick=()=>{if(!armed){armed=true;$("reset").textContent="Tap again to reset";setTimeout(()=>{armed=false;$("reset").textContent="Reset to her shelf"},3000);return}
+  armed=false;$("reset").textContent="Reset to her shelf";state=fresh();$("seq").checked=true;pick=null;$("done").disabled=true;show("Ready when she is","Give it a spin","Tap the centre of the wheel, or the button below.",false);update()};
+$("addf").addEventListener("submit",e=>{e.preventDefault();const t=$("addt").value.trim();if(!t)return;
+  state.books.push({id:"c"+(state.n++),t,a:$("adda").value.trim()||"Unknown author",after:null,on:true});$("addt").value="";$("adda").value="";update()});
+
+function update(){
+  const n=live().length,held=state.books.filter(b=>b.on&&blocked(b)).length;
+  $("stats").textContent=`${n} book${n===1?"":"s"} on the wheel`+(held?` · ${held} sequel${held===1?"":"s"} waiting`:"");
+  $("spin").disabled=$("hub").disabled=!n||spinning;
+  save();draw();renderShelf();
+}
+update();
+}
+</script>
+</body>
+</html>

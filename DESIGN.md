@@ -264,3 +264,4 @@ Hand-cut and honest.
 - **Don't** rewrite, trim, or reorder Peter's handwritten copy. Only short labels with his approval.
 - **Don't** narrow reading text to shorten line length. Long lines are part of the notebook's stream-of-consciousness format (The Stream Rule).
 - **Don't** apply this system to the Magis et Ingenium Guild pages. They keep their own look for now.
+- **Don't** apply this system to Layla's TBR Wheel (`layla-reads.html`). It is an unlisted gift page with its own look.
